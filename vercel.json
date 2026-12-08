@@ -1,8 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    {"source": "/cydia", "destination": "/cydia/", "permanent": false},
-    {"source": "/watch", "destination": "/watch/", "permanent": false},
+    {
+      "source": "/cydia",
+      "destination": "/cydia/",
+      "permanent": false
+    },
+    {
+      "source": "/watch",
+      "destination": "/watch/",
+      "permanent": false
+    },
     {
       "source": "/admin/Home",
       "destination": "/admin/Home/",
@@ -41,96 +49,6 @@
         {
           "key": "Content-Security-Policy",
           "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
-        }
-      ]
-    },
-    {
-      "source": "/cydia/:path*",
-      "headers": [
-        {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform"},
-        {"key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'"}
-      ]
-    },
-    {
-      "source": "/cydia/Release",
-      "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]
-    },
-    {
-      "source": "/cydia/Packages",
-      "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]
-    },
-    {
-      "source": "/watch",
-      "headers": [
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=()"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "no-referrer"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
-        }
-      ]
-    },
-    {
-      "source": "/watch/",
-      "headers": [
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=()"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "no-referrer"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
-        }
-      ]
-    },
-    {
-      "source": "/watch/index.html",
-      "headers": [
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=()"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "no-referrer"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
         }
       ]
     },
@@ -211,7 +129,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-uMxuQi7Agib2A/JwlkcVLk5pc1wzAY6QqqWl30I3AkE='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-e/DVJYy+iJ3UmKvrtjgvJnqcXwIie3jrIil85aOd+5s='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -220,7 +138,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-ukGHlt+KwePx3jFyYxGy1gAGSNuf7p7PIKM+MmiNS9g='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-z4HyrbfZcqR0wA7yGwjj62L/cwT0lS759w9RWPy6ka8='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -229,7 +147,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-ukGHlt+KwePx3jFyYxGy1gAGSNuf7p7PIKM+MmiNS9g='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-z4HyrbfZcqR0wA7yGwjj62L/cwT0lS759w9RWPy6ka8='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -238,7 +156,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-ukGHlt+KwePx3jFyYxGy1gAGSNuf7p7PIKM+MmiNS9g='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-z4HyrbfZcqR0wA7yGwjj62L/cwT0lS759w9RWPy6ka8='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -247,7 +165,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-gSrsdQUiCew6JV/f+Ee8VkO5udEsIEPp/FriWFW+vBc='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-kj8U05wcMbIRmeIfsWpsjkm1VN/O2PJ1yiSJqmuwqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -256,7 +174,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-gSrsdQUiCew6JV/f+Ee8VkO5udEsIEPp/FriWFW+vBc='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-kj8U05wcMbIRmeIfsWpsjkm1VN/O2PJ1yiSJqmuwqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -265,7 +183,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-gSrsdQUiCew6JV/f+Ee8VkO5udEsIEPp/FriWFW+vBc='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-kj8U05wcMbIRmeIfsWpsjkm1VN/O2PJ1yiSJqmuwqQg='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://*.workers.dev http://127.0.0.1:* http://localhost:*; frame-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
         }
       ]
     },
@@ -385,6 +303,112 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/cydia/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-transform"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/cydia/Release",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/cydia/Packages",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/watch",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=()"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/watch/",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=()"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/watch/index.html",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=()"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
         }
       ]
     },

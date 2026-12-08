@@ -1,6 +1,7 @@
 import { authenticateRequest } from '../lib/admin-users.js';
 import { listAdminPresence, touchAdminPresence } from '../lib/admin-community.js';
 import { secureApi } from '../lib/security.js';
+import { isFriendOnly } from '../lib/auth.js';
 
 async function handler(req, res) {
   try {
@@ -15,6 +16,8 @@ async function handler(req, res) {
       );
     }
     if (req.method === 'POST') {
+      // Friend accounts only read posts; they never appear in, or see, the admin online list.
+      if (isFriendOnly(session)) return res.status(403).json({ error: 'Admin access required' });
       await touchAdminPresence(session.id);
       return res.status(200).json({ admins: await listAdminPresence() });
     }
@@ -23,7 +26,8 @@ async function handler(req, res) {
       id: session.id,
       username: session.username,
       role: session.role,
-      permissions: session.permissions
+      permissions: session.permissions,
+      friendOnly: isFriendOnly(session)
     });
   } catch (error) {
     console.error('Session lookup failed:', error);

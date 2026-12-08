@@ -11,6 +11,15 @@ CREATE TABLE IF NOT EXISTS posts (
 -- Safe to run on an existing database as well.
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
 
+-- Locked posts for close-friend groups (lib/locked-posts.js adds these on first use).
+-- Public readers get public_title, hint and ciphertext; content, title and excerpt need a matching group.
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS locked BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS groups JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS public_title TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS hint TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS ciphertext TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS pad TEXT;
+
 CREATE TABLE IF NOT EXISTS projects (
   id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
@@ -27,7 +36,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   username TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('super', 'admin')),
-  permissions JSONB NOT NULL DEFAULT '[]'::jsonb,
+  permissions JSONB NOT NULL DEFAULT '[]'::jsonb, -- 'blog', 'projects', 'tether', and 'group:<id>' for close-friend groups
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   auth_version INTEGER NOT NULL DEFAULT 1,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -36,6 +45,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
 
 ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS auth_version INTEGER NOT NULL DEFAULT 1;
 
+-- site_settings keys: 'tether', 'friend_groups' ([{"id":1,"label":""}]), 'default_projects_v1'.
 CREATE TABLE IF NOT EXISTS site_settings (
   key TEXT PRIMARY KEY,
   value JSONB NOT NULL,

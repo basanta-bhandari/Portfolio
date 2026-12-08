@@ -242,6 +242,14 @@ Authorized blog admins can:
 
 An edited post receives `updated_at = now()`, which is displayed next to its original publication date.
 
+### Locked posts for close-friend groups
+
+Any post can be locked in the editor. A locked post has one or more numbered close-friend groups, a public title, and a hint line. Everyone without access sees only the public title, the date, the slug, a one-time-pad ciphertext of the body, and the hint line; the real title, excerpt and body are never sent to them by `/api/posts` or `/api/posts/[slug]`.
+
+Access comes from accounts, not from the cipher. Group membership is stored as `group:<id>` permissions on `admin_users`; the group list lives in `site_settings` under `friend_groups`. An account with only group permissions is a friend account: it can sign in, read posts for its groups, and change its own password. It cannot open the dashboard, does not send presence heartbeats, and is not shown in the online list. Super admins and Blog-permission admins can read every locked post.
+
+On every save of a locked post the server generates a new random pad as long as the UTF-8 body (rounded up to 512 bytes) and stores the XOR as letters `A`-`P`. The pad is kept beside the post and can be downloaded only by Blog-permission admins. The plain text stays in Neon, so a locked post is as private as the admin accounts, Neon, and Vercel's `DATABASE_URL`.
+
 ### Image-upload flow
 
 ```mermaid
@@ -355,11 +363,11 @@ Dynamic user content is placed into the page using DOM creation and `textContent
 | `/api/login` | POST | Public credentials endpoint |
 | `/api/logout` | POST | Logged-in session; also clears presence |
 | `/api/session` | GET, POST | GET returns session status; POST updates and lists admin presence |
-| `/api/change-password` | POST | Super admin |
-| `/api/admin-users` | GET, POST | Super admin |
+| `/api/change-password` | POST | Any signed-in account, for its own password |
+| `/api/admin-users` | GET, POST | Super admin (POST also creates and labels close-friend groups) |
 | `/api/admin-users/[id]` | PUT, DELETE | Super admin |
-| `/api/posts` | GET, POST | GET public; POST requires blog permission |
-| `/api/posts/[slug]` | GET, PUT, DELETE | Reading public; changes require blog permission |
+| `/api/posts` | GET, POST | GET public (locked posts show only their public face); `?groups=1` and POST require blog permission |
+| `/api/posts/[slug]` | GET, PUT, DELETE | Reading public (locked posts need a matching group); `?format=markdown` / `?format=pad` and changes require blog permission |
 | `/api/projects` | GET, POST | GET public; POST requires project permission |
 | `/api/projects/[id]` | GET, PUT, DELETE | Reading public; changes require project permission |
 | `/api/uploads/blog-image` | POST | Blog permission |

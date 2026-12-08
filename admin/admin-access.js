@@ -12,6 +12,7 @@
 
   let session = null;
   let admins = [];
+  let friendGroups = [];
   let editingAdminId = null;
   let presenceTimer = null;
   let chatTimer = null;
@@ -64,6 +65,52 @@
     return [...document.querySelectorAll('input[name="adminPermission"]:checked')]
       .map(input => input.value);
   }
+
+  const groupName = group => 'Group ' + group.id + (group.label ? ' (' + group.label + ')' : '');
+
+  function renderGroupBoxes() {
+    const box = document.getElementById('adminGroups');
+    const keep = new Set(selectedPermissions());
+    if (!friendGroups.length) {
+      const empty = document.createElement('span');
+      empty.className = 'hint';
+      empty.textContent = 'No groups yet.';
+      box.replaceChildren(empty);
+      return;
+    }
+    box.replaceChildren(...friendGroups.map(group => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'adminPermission';
+      input.value = 'group:' + group.id;
+      input.checked = keep.has(input.value);
+      label.append(input, ' ' + groupName(group));
+      return label;
+    }));
+  }
+
+  async function loadFriendGroups() {
+    try {
+      friendGroups = await apiJson('/api/posts?groups=1', { cache: 'no-store' });
+      renderGroupBoxes();
+      window.dispatchEvent(new CustomEvent('friend-groups-changed', { detail: friendGroups }));
+    } catch (error) {
+      setMessage(document.getElementById('adminUserMsg'), error.message);
+    }
+  }
+
+  function permissionSummary(admin) {
+    if (admin.role === 'super') return 'All features';
+    return admin.permissions.map(permission => {
+      if (permissionLabels[permission]) return permissionLabels[permission];
+      const id = Number(/^group:(\d+)$/.exec(permission)?.[1]);
+      const group = friendGroups.find(item => item.id === id);
+      return id ? (group ? groupName(group) : 'Group ' + id) : null;
+    }).filter(Boolean).join(', ');
+  }
+
+  const isFriendAccount = admin => admin.role !== 'super' && !admin.permissions.some(permission => permissionLabels[permission]);
 
   function syncRoleControls() {
     const isSuper = document.getElementById('adminRole').value === 'super';
@@ -128,13 +175,11 @@
       name.textContent = admin.username;
       const role = document.createElement('span');
       role.className = 'status-pill' + (admin.active ? '' : ' inactive');
-      role.textContent = admin.active ? (admin.role === 'super' ? 'super admin' : 'normal admin') : 'disabled';
+      role.textContent = admin.active ? (admin.role === 'super' ? 'super admin' : isFriendAccount(admin) ? 'friend account' : 'normal admin') : 'disabled';
       label.append(name, role);
       const detail = document.createElement('small');
       detail.style.cssText = 'display:block;color:var(--muted);margin-top:5px;';
-      detail.textContent = admin.role === 'super'
-        ? 'All features'
-        : admin.permissions.map(permission => permissionLabels[permission]).filter(Boolean).join(', ');
+      detail.textContent = permissionSummary(admin);
       label.appendChild(detail);
 
       const actions = document.createElement('div');
@@ -464,6 +509,19 @@
   };
 
   document.getElementById('adminRole').addEventListener('change', syncRoleControls);
+  document.getElementById('addFriendGroup').addEventListener('click', async () => {
+    const label = window.prompt('Optional label for the new group (only admins see it):', '');
+    if (label === null) return;
+    try {
+      friendGroups = await apiJson('/api/admin-users', { method: 'POST', body: JSON.stringify({ op: 'add-group', label: label.trim() }) });
+      renderGroupBoxes();
+      renderAdmins();
+      window.dispatchEvent(new CustomEvent('friend-groups-changed', { detail: friendGroups }));
+      setMessage(document.getElementById('adminUserMsg'), 'Group ' + friendGroups[friendGroups.length - 1].id + ' created.', true);
+    } catch (error) {
+      setMessage(document.getElementById('adminUserMsg'), error.message);
+    }
+  });
   document.getElementById('cancelAdminEdit').addEventListener('click', resetAdminForm);
   document.getElementById('saveTetherSettings').addEventListener('click', savePublicTetherSettings);
   document.getElementById('chatBridgeConnect').addEventListener('click', async () => {
@@ -597,6 +655,11 @@
   });
 
   window.configureAdminAccess = async data => {
+    // Friend accounts only read locked posts; the dashboard is not for them.
+    if (data.friendOnly) {
+      window.location.replace('/blog/');
+      return new Promise(() => {});
+    }
     session = data;
     document.getElementById('accountLabel').textContent =
       data.username + ' / ' + (data.role === 'super' ? 'super admin' : 'normal admin');
@@ -621,7 +684,7 @@
     const tasks = [];
     if (allowed.includes('tether')) tasks.push(loadTetherRelease());
     if (data.role === 'super') {
-      tasks.push(loadAdmins());
+      tasks.push(loadFriendGroups().then(loadAdmins));
       tasks.push(loadPublicTetherSettings());
     }
     await Promise.all(tasks);

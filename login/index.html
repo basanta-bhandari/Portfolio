@@ -178,8 +178,16 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       errorMsg.textContent = data.error || 'Login failed';
       return;
     }
-    const next = new URLSearchParams(window.location.search).get('next');
-    window.location.href = next && next.startsWith('/admin/') && !next.startsWith('//') ? next : '/admin/index.html';
+    const data = await res.json().catch(() => ({}));
+    const next = new URLSearchParams(window.location.search).get('next') || '';
+    let target = data.friendOnly ? '/blog/' : '/admin/index.html';
+    try {
+      const url = new URL(next, window.location.origin);
+      const allowed = data.friendOnly ? ['/blog/'] : ['/admin/', '/blog/'];
+      if (next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') && url.origin === window.location.origin &&
+          allowed.some(prefix => url.pathname.startsWith(prefix))) target = url.pathname + url.search;
+    } catch { /* Fall back to the default page. */ }
+    window.location.href = target;
   } catch {
     errorMsg.textContent = 'Could not connect. Please try again.';
   } finally {

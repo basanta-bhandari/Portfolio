@@ -1,4 +1,5 @@
-import { isSuperAdmin, normalizePermissions } from '../../lib/auth.js';
+import { groupIds, isSuperAdmin, normalizePermissions } from '../../lib/auth.js';
+import { addFriendGroup, assertGroupsExist, getFriendGroups, labelFriendGroup } from '../../lib/friend-groups.js';
 import {
   authenticateRequest,
   createAdmin,
@@ -26,6 +27,13 @@ async function handler(req, res) {
     return res.status(200).json(rows.map(publicAdminRecord));
   }
 
+  if (req.method === 'POST' && req.body?.op !== undefined) {
+    if (req.body.op === 'add-group') return res.status(201).json(await addFriendGroup(req.body.label));
+    if (req.body.op === 'label-group') return res.status(200).json(await labelFriendGroup(req.body.id, req.body.label));
+    if (req.body.op === 'groups') return res.status(200).json(await getFriendGroups());
+    return res.status(400).json({ error: 'Unknown operation' });
+  }
+
   if (req.method === 'POST') {
     const { username, password, role = 'admin', permissions = [] } = req.body || {};
     const cleanUsername = String(username || '').trim();
@@ -41,8 +49,9 @@ async function handler(req, res) {
     }
     const selectedPermissions = normalizePermissions(permissions);
     if (role === 'admin' && !selectedPermissions.length) {
-      return res.status(400).json({ error: 'Choose at least one feature for a normal admin' });
+      return res.status(400).json({ error: 'Choose at least one feature or close-friend group' });
     }
+    if (role === 'admin') await assertGroupsExist(groupIds(selectedPermissions));
 
     try {
       const admin = await createAdmin({

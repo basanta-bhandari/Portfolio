@@ -3,7 +3,8 @@ import {
   SESSION_SECONDS,
   signSession,
   setSessionCookie,
-  verifyPasswordAsync
+  verifyPasswordAsync,
+  isFriendOnly
 } from '../lib/auth.js';
 import { bootstrapSuperAdmin, findAdminByUsername } from '../lib/admin-users.js';
 import { passwordInput, secureApi, text } from '../lib/security.js';
@@ -52,7 +53,8 @@ async function handler(req, res) {
       ok: true,
       role: admin.role,
       permissions: admin.permissions,
-      remembered: Boolean(remember)
+      remembered: Boolean(remember),
+      friendOnly: isFriendOnly(admin)
     });
   } catch (error) {
     console.error('Admin login failed:', error);

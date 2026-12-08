@@ -197,6 +197,18 @@
   .chat-toolbar { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 14px; }
   .chat-toolbar .field { flex: 1; margin: 0; }
   .bridge-live { color: #28a745; font-size: .72rem; }
+  .lock-card { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; }
+  .lock-card > .lock-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; cursor: pointer; }
+  .lock-card > .lock-toggle input { width: 16px; height: 16px; accent-color: var(--fg); }
+  .lock-card > .hint { font-size: .72rem; color: var(--muted); margin-top: 6px; }
+  .lock-options { margin-top: 18px; }
+  .lock-options .field:last-child { margin-bottom: 0; }
+  .lock-legend { display: block; font-size: .72rem; letter-spacing: .5px; color: var(--muted); margin-bottom: 6px; }
+  .lock-preview { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+  .lock-preview .cipher-sample { margin: 8px 0 12px; padding: 12px; border: 1px solid var(--hair); border-radius: 10px; font-size: .72rem; line-height: 1.8; letter-spacing: .06em; word-spacing: .3em; color: var(--muted); overflow-wrap: anywhere; }
+  .lock-preview .form-actions a, .lock-preview .form-actions button { text-decoration: none; }
+  .friend-link { display: block; margin: 6px 0 10px; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 10px; font-size: .72rem; overflow-wrap: anywhere; }
+  .post-lock-label { margin-left: 8px; }
   @media (max-width: 620px) {
     .admin-wrap { padding: 24px 18px 50px; }
     .topbar, .post-row { align-items: flex-start; gap: 12px; flex-direction: column; }
@@ -289,7 +301,40 @@
     <div class="field">
       <label for="excerpt">Excerpt <span style="font-weight:normal;">(optional)</span></label>
       <input type="text" id="excerpt">
-      <div class="hint">A one-line teaser shown on the blog list page under the title, before someone clicks in. Leave blank to skip it.</div>
+      <div class="hint">A one-line teaser shown on the blog list page under the title, before someone clicks in. Leave blank to skip it. Locked posts never show it publicly.</div>
+    </div>
+
+    <div class="lock-card">
+      <label class="lock-toggle"><input type="checkbox" id="postLocked"> Lock this post for close-friend groups</label>
+      <div class="hint">Everyone else sees the public title, the date, a one-time-pad ciphertext of the post, and the hint line. Nothing else.</div>
+      <div class="lock-options" id="lockOptions" hidden>
+        <div class="field">
+          <span class="lock-legend" id="postGroupsLabel">Readable by</span>
+          <div class="permission-grid" id="postGroups" role="group" aria-labelledby="postGroupsLabel"><span class="hint">Loading groups...</span></div>
+          <div class="hint">Accounts with any of these groups ticked can read the post. Groups are created in Admin users.</div>
+        </div>
+        <div class="field">
+          <label for="publicTitle">Public title</label>
+          <input type="text" id="publicTitle" maxlength="200">
+          <div class="hint">Shown to everyone else instead of the real title. The slug is public too, so locked posts get a neutral one.</div>
+        </div>
+        <div class="field">
+          <label for="postHint">Hint line</label>
+          <input type="text" id="postHint" maxlength="200">
+          <div class="hint">The only readable sentence under the ciphertext.</div>
+        </div>
+        <div class="lock-preview" id="lockPreview" hidden>
+          <span class="lock-legend">Public ciphertext (a new pad is generated on every save)</span>
+          <p class="cipher-sample" id="cipherSample"></p>
+          <span class="lock-legend">Friend sign-in link</span>
+          <code class="friend-link" id="friendLink"></code>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" id="copyFriendLink">Copy friend link</button>
+            <a class="secondary-btn" id="downloadPad" href="#" download>Download pad</a>
+            <span class="hint" id="lockPreviewStatus" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="field">
@@ -407,6 +452,10 @@ Leave a blank line between paragraphs."></textarea>
             <label><input type="checkbox" name="adminPermission" value="projects"> Projects</label>
             <label><input type="checkbox" name="adminPermission" value="tether"> Tether / NeoNet downloads</label>
           </div>
+          <span class="lock-legend" style="margin-top:16px;">Close-friend groups: can read locked posts for</span>
+          <div class="permission-grid" id="adminGroups"><span class="hint">Loading groups...</span></div>
+          <div class="form-actions" style="margin-top:10px;"><button type="button" class="secondary-btn" id="addFriendGroup">+ New group</button></div>
+          <div class="hint">An account with only groups ticked is a friend account: it can sign in and read those locked posts, nothing else.</div>
         </fieldset>
         <div class="form-actions">
           <button type="submit" class="publish-btn" id="adminUserSubmit">Create account</button>
@@ -477,6 +526,7 @@ Leave a blank line between paragraphs."></textarea>
 </div>
 
 <script src="/admin/admin-access.js"></script>
+<script src="/admin/locked-editor.js"></script>
 <script>
 async function adminRequest(url, options = {}) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
@@ -529,7 +579,7 @@ const slugInput = document.getElementById('slug');
 let slugTouched = false;
 slugInput.addEventListener('input', () => { slugTouched = true; });
 titleInput.addEventListener('input', () => {
-  if (slugTouched) return;
+  if (slugTouched || window.lockedEditor.isLocked()) return;
   slugInput.value = titleInput.value
     .toLowerCase()
     .trim()
@@ -621,6 +671,12 @@ async function loadPosts() {
     small.style.color = 'var(--muted)';
     small.textContent = '(' + p.slug + ')';
     label.appendChild(small);
+    if (p.locked) {
+      const lock = document.createElement('span');
+      lock.className = 'status-pill post-lock-label';
+      lock.textContent = window.lockedEditor.groupSummary(p.groups);
+      label.appendChild(lock);
+    }
     const actions = document.createElement('div');
     actions.className = 'post-actions';
     const editBtn = document.createElement('button');
@@ -658,6 +714,7 @@ async function startEdit(post) {
   slugInput.value = fullPost.slug;
   document.getElementById('excerpt').value = fullPost.excerpt || '';
   contentBox.value = fullPost.content;
+  window.lockedEditor.fill(fullPost);
   slugInput.readOnly = true;
   document.getElementById('formHeading').textContent = 'Edit Post';
   document.getElementById('submitBtn').textContent = 'Save changes';
@@ -670,6 +727,7 @@ function cancelEdit() {
   document.getElementById('postForm').reset();
   slugTouched = false;
   slugInput.readOnly = false;
+  window.lockedEditor.reset();
   document.getElementById('formHeading').textContent = 'New Post';
   document.getElementById('submitBtn').textContent = 'Publish';
   document.getElementById('cancelEditBtn').style.display = 'none';
@@ -694,7 +752,7 @@ document.getElementById('postForm').addEventListener('submit', async (e) => {
     method: isEditing ? 'PUT' : 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ title, slug, excerpt, content })
+    body: JSON.stringify({ title, slug, excerpt, content, ...window.lockedEditor.collect() })
   });
   const data = await res.json();
   if (!res.ok) {
@@ -706,6 +764,8 @@ document.getElementById('postForm').addEventListener('submit', async (e) => {
   msg.textContent = isEditing ? 'Changes saved!' : 'Published!';
   cancelEdit();
   await loadPosts();
+  // Reopen a locked post so its new ciphertext, pad and friend link are shown.
+  if (data.locked) { await startEdit({ slug: data.slug }); msg.textContent = isEditing ? 'Changes saved! New pad generated.' : 'Published! New pad generated.'; }
   } catch (error) { showAdminError(error); }
   finally { submit.disabled = false; }
 });

@@ -1,4 +1,5 @@
-import { hashPasswordAsync, isSuperAdmin, normalizePermissions } from '../../lib/auth.js';
+import { groupIds, hashPasswordAsync, isSuperAdmin, normalizePermissions } from '../../lib/auth.js';
+import { assertGroupsExist } from '../../lib/friend-groups.js';
 import { passwordInput, secureApi } from '../../lib/security.js';
 import { authenticateRequest, ensureAdminUsersTable, findAdminById, publicAdminRecord } from '../../lib/admin-users.js';
 import { sql } from '../../lib/db.js';
@@ -46,8 +47,9 @@ async function handler(req, res) {
     if (active !== undefined && typeof active !== 'boolean') return res.status(400).json({ error: 'Active must be a boolean' });
     const selectedPermissions = normalizePermissions(permissions);
     if (role === 'admin' && !selectedPermissions.length) {
-      return res.status(400).json({ error: 'Choose at least one feature for a normal admin' });
+      return res.status(400).json({ error: 'Choose at least one feature or close-friend group' });
     }
+    if (role === 'admin') await assertGroupsExist(groupIds(selectedPermissions));
     const nextActive = active !== false;
     if (id === session.id && cleanUsername !== session.username) {
       return res.status(400).json({ error: 'You cannot rename the account you are currently using' });

@@ -1,4 +1,4 @@
-import { clearSessionCookie, hashPasswordAsync, isSuperAdmin, verifyPasswordAsync } from '../lib/auth.js';
+import { clearSessionCookie, hashPasswordAsync, verifyPasswordAsync } from '../lib/auth.js';
 import { passwordInput, secureApi } from '../lib/security.js';
 import { authenticateRequest, findAdminById } from '../lib/admin-users.js';
 import { sql } from '../lib/db.js';
@@ -12,7 +12,6 @@ async function handler(req, res) {
 
   const session = await authenticateRequest(req);
   if (!session) return res.status(401).json({ error: 'Unauthorized' });
-  if (!isSuperAdmin(session)) return res.status(403).json({ error: 'Super admin access required' });
 
   const currentPassword = passwordInput(req.body?.currentPassword, 'Current password');
   const newPassword = passwordInput(req.body?.newPassword, 'New password', 10);
